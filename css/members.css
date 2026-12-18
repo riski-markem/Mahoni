@@ -1,0 +1,128 @@
+.member-views {
+  max-width: 420px;
+}
+
+.member-no {
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  color: var(--green-700);
+}
+
+.member-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.member-toolbar .input:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.member-toolbar .input-compact {
+  flex: 0 0 auto;
+}
+
+.stock-card.is-inactive {
+  background: #f6f7f6;
+  opacity: 0.8;
+}
+
+.member-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 188px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.member-results:empty {
+  display: none;
+}
+
+.member-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: var(--touch);
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-align: left;
+}
+
+.member-option strong {
+  font-size: 0.95rem;
+}
+
+.member-option span {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.member-option:disabled {
+  opacity: 0.5;
+}
+
+.member-option:active:not(:disabled) {
+  background: var(--green-100);
+}
+
+.member-picked {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 2px solid var(--green-700);
+  border-radius: var(--radius);
+  background: var(--green-100);
+}
+
+.member-picked-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.member-picked-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.member-picked-info strong {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.member-picked-info span {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.member-pin-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.member-pin-row .input {
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+.member-verified {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--green-700);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
+}
+

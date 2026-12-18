@@ -1,0 +1,266 @@
+.print-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000;
+  }
+
+  body > *:not(.print-root) {
+    display: none !important;
+  }
+
+  .print-root {
+    display: block;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.35;
+  }
+
+  .print-head {
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #1f4232;
+  }
+
+  .print-head h1 {
+    margin: 0 0 2px;
+    font-size: 16pt;
+    color: #1f4232;
+  }
+
+  .print-head p {
+    margin: 0;
+    font-size: 9.5pt;
+    color: #444;
+  }
+
+  .print-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 24px;
+    margin: 0 0 14px;
+  }
+
+  .print-meta div {
+    display: flex;
+    gap: 8px;
+  }
+
+  .print-meta dt {
+    flex: 0 0 82px;
+    color: #555;
+  }
+
+  .print-meta dd {
+    margin: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 14px;
+  }
+
+  .print-table th,
+  .print-table td {
+    padding: 5px 6px;
+    border: 1px solid #999;
+    vertical-align: top;
+    text-align: left;
+  }
+
+  .print-table th {
+    background: #e4f0e9 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    font-size: 9.5pt;
+  }
+
+  .print-table tr {
+    break-inside: avoid;
+  }
+
+  .print-table thead {
+    display: table-header-group;
+  }
+
+  .print-table th:first-child,
+  .print-table td:first-child {
+    width: 28px;
+    text-align: center;
+  }
+
+  .print-table .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .print-table small {
+    color: #555;
+    font-size: 8.5pt;
+  }
+
+  .print-total {
+    margin-left: auto;
+    width: 280px;
+    break-inside: avoid;
+  }
+
+  .print-total div {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px solid #ccc;
+  }
+
+  .print-total .is-due {
+    border-bottom: 2px solid #000;
+    font-size: 12pt;
+    font-weight: 700;
+  }
+
+  .print-sign {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+    margin-top: 36px;
+    text-align: center;
+    break-inside: avoid;
+  }
+
+  .print-sign div {
+    height: 80px;
+    border-bottom: 1px solid #000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .print-sign span {
+    transform: translateY(20px);
+  }
+
+  .print-hint {
+    margin: 10px 0 0;
+    font-size: 8.5pt;
+    color: #666;
+  }
+
+  .member-card {
+    display: flex;
+    flex-direction: column;
+    width: 85.6mm;
+    height: 54mm;
+    border: 0.3mm solid #1f4232;
+    border-radius: 3mm;
+    overflow: hidden;
+    background: #fff !important;
+    break-inside: avoid;
+  }
+
+  .member-card-head {
+    display: flex;
+    flex-direction: column;
+    padding: 1.6mm 3.5mm;
+    background: #1f4232 !important;
+    color: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .member-card-head strong {
+    font-size: 10pt;
+    letter-spacing: 0.04em;
+  }
+
+  .member-card-head span {
+    font-size: 6.5pt;
+    opacity: 0.9;
+  }
+
+  .member-card-body {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+    padding: 2.5mm 3.5mm;
+    min-height: 0;
+  }
+
+  .member-card-photo {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18mm;
+    height: 18mm;
+    border-radius: 2mm;
+    border: 0.2mm solid #999;
+    object-fit: cover;
+    background: #e4f0e9 !important;
+    font-size: 16pt;
+    font-weight: 700;
+    color: #1f4232;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .member-card-info {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6mm;
+    min-width: 0;
+  }
+
+  .member-card-info strong {
+    font-size: 9.5pt;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .member-card-info span {
+    font-size: 7.5pt;
+    color: #333;
+  }
+
+  .member-card-info .member-card-no {
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #1f4232;
+  }
+
+  .member-card-qr {
+    flex: 0 0 auto;
+    width: 20mm;
+    height: 20mm;
+  }
+
+  .member-card-qr svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .member-card-foot {
+    padding: 1.2mm 3.5mm;
+    border-top: 0.2mm solid #cfd8d3;
+    font-size: 6pt;
+    color: #555;
+    text-align: center;
+  }
+}

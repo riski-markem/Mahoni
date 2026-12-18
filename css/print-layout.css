@@ -1,0 +1,36 @@
+@media print {
+  .topbar,
+  .tabbar,
+  .toast,
+  .modal-root,
+  .sheet-root,
+  .auth-root,
+  .btn-row,
+  .pos-cart {
+    display: none !important;
+  }
+
+  body,
+  body.kasir-mode {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff;
+  }
+
+  .content,
+  body.kasir-mode .content {
+    max-width: none;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .page {
+    display: block;
+  }
+
+  .card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
+

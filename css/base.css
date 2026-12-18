@@ -1,0 +1,87 @@
+:root {
+  --green-900: #1f4232;
+  --green-700: #2f5d46;
+  --green-500: #4c8a68;
+  --green-100: #e4f0e9;
+  --amber-700: #8a5a00;
+  --amber-100: #fff3d6;
+  --red-700: #b3261e;
+  --red-100: #fde7e5;
+  --blue-700: #1f5f8b;
+  --blue-100: #e3f0f8;
+  --ink: #1d2521;
+  --ink-soft: #5a6660;
+  --line: #d9e0dc;
+  --surface: #ffffff;
+  --bg: #f3f6f4;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(20, 40, 30, 0.12);
+  --tabbar-h: 60px;
+  --touch: 44px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+body.kasir-mode {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: 1.05rem;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
