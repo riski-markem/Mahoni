@@ -396,6 +396,11 @@
       <div id="reportPaneSales" class="card" hidden>
         <div class="card-head">
           <h2>Rekap Penjualan</h2>
+          <select id="reportPeriod" class="input input-compact" onchange="renderReports()" aria-label="Periode laporan">
+            <option value="DAY">Harian</option>
+            <option value="WEEK">Mingguan</option>
+            <option value="MONTH">Bulanan</option>
+          </select>
           <input type="date" id="reportDate" class="input input-compact" onchange="renderReports()">
         </div>
         <div id="dailySummary" class="info-grid"></div>
@@ -429,6 +434,14 @@
             <option value="ALL">Semua</option>
             <option value="PAID">Lunas</option>
           </select>
+        </div>
+        <div class="card-head">
+          <select id="debtPeriod" class="input input-compact" onchange="renderDebts()" aria-label="Periode hutang">
+            <option value="ALL">Semua waktu</option>
+            <option value="WEEK">Per minggu</option>
+            <option value="MONTH">Per bulan</option>
+          </select>
+          <input type="date" id="debtDate" class="input input-compact" onchange="renderDebts()" aria-label="Tanggal acuan periode hutang">
         </div>
         <div id="debtTotal" class="summary-box"></div>
         <div class="table-wrap">
