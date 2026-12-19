@@ -353,6 +353,7 @@
         <h2>Kontrol Shift</h2>
 
         <form id="openShiftPanel" class="form-grid" onsubmit="openShift(event)">
+          <div id="handoverInfo" class="summary-box" hidden></div>
           <label class="field">
             <span>Nama kasir</span>
             <input type="text" id="openCashier" class="input" required autocomplete="off">
@@ -381,6 +382,10 @@
             <label class="field">
               <span>Uang tunai fisik di laci</span>
               <input type="text" id="physicalCash" class="input" inputmode="numeric" autocomplete="off" data-money oninput="updateCloseDiff()">
+            </label>
+            <label class="field">
+              <span>Catatan serah terima (opsional)</span>
+              <input type="text" id="handoverNote" class="input" maxlength="300" autocomplete="off" placeholder="Stok menipis, hutang belum dicatat, dll.">
             </label>
             <div class="field">
               <span>Selisih</span>
