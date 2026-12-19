@@ -52,6 +52,10 @@ function validateBackup(raw) {
       (i.costPrice == null || amount(i.costPrice)) && amount(i.initialQty) && amount(i.soldQty) &&
       amount(i.returnedQty) && i.soldQty + i.returnedQty <= i.initialQty &&
       ['ACTIVE','CARRIED_OVER','RETURNED'].includes(i.status), 'stok titipan');
+    requireValid(i.paidQty == null || (amount(i.paidQty) && i.paidQty <= i.soldQty), 'pembayaran titipan');
+    requireValid(i.payments == null || (Array.isArray(i.payments) && i.payments.every(function (pay) {
+      return pay && date(pay.at) && amount(pay.qty) && amount(pay.amount);
+    })), 'riwayat pembayaran titipan');
   });
   var members = new Set();
   var numbers = new Set();
