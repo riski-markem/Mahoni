@@ -4,7 +4,9 @@ function lookupItem(type, refId) {
   if (type === 'COOP') {
     var product = findRecord('cooperativeProducts', refId);
     if (!product) return null;
-    return { name: product.name, price: product.price, available: product.stock, sub: 'Koperasi' };
+    var coopLine = { name: product.name, price: product.price, available: product.stock, sub: 'Koperasi' };
+    if (hasCost(product)) coopLine.cost = product.cost;
+    return coopLine;
   }
   var item = findRecord('consignmentItems', refId);
   if (!item) return null;
