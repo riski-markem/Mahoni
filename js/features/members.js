@@ -202,7 +202,7 @@ function renderMembers() {
           '<div class="stock-actions">' +
           '<button type="button" class="btn btn-small btn-ghost" onclick="editMember(\'' + id + '\')">Ubah</button>' +
           '<button type="button" class="btn btn-small btn-ghost" onclick="printMemberStatement(\'' + id + '\')">Riwayat</button>' +
-          '<button type="button" class="btn btn-small btn-ghost" onclick="printMemberCard(\'' + id + '\')">Kartu</button>' +
+          '<button type="button" class="btn btn-small btn-ghost" onclick="previewMemberCard(\'' + id + '\')">Kartu</button>' +
           '<button type="button" class="btn btn-small btn-ghost" onclick="toggleMemberStatus(\'' + id + '\')">' + (inactive ? 'Aktifkan' : 'Nonaktifkan') + '</button>' +
           '</div></article>';
       }).join('')

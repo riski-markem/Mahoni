@@ -1,5 +1,11 @@
 'use strict';
 
+const CONSIGN_MARGIN_PERCENT = 10;
+
+function consignCoopShare(price) {
+  return Math.round(price * CONSIGN_MARGIN_PERCENT / 100);
+}
+
 function consignRemaining(item) {
   return Math.max(0, item.initialQty - item.soldQty - item.returnedQty);
 }
@@ -9,11 +15,12 @@ function isConsignSellable(item) {
 }
 
 function updateConsignProfit() {
-  var profit = toAmount(byId('consignPrice').value) - toAmount(byId('consignCost').value);
+  var price = toAmount(byId('consignPrice').value);
+  var share = consignCoopShare(price);
   var node = byId('consignProfit');
-  node.textContent = formatRupiah(profit);
-  node.classList.toggle('is-positive', profit > 0);
-  node.classList.toggle('is-negative', profit < 0);
+  node.textContent = formatRupiah(share);
+  node.classList.toggle('is-positive', share > 0);
+  byId('consignPayout').textContent = formatRupiah(price - share);
 }
 
 function matchDepositor(name) {
@@ -31,15 +38,9 @@ async function saveConsignment(event) {
   var itemName = byId('consignItemName').value.trim();
   var category = byId('consignCategory').value === 'MINUMAN' ? 'MINUMAN' : 'MAKANAN';
   var price = toAmount(byId('consignPrice').value);
-  var cost = toAmount(byId('consignCost').value);
   var qty = toAmount(byId('consignQty').value);
-  if (!depositor || !itemName || qty < 1) {
-    showToast('Lengkapi nama penitip, barang, dan jumlah.', true);
-    return;
-  }
-  if (cost > price) {
-    showToast('Harga setor tidak boleh lebih besar dari harga jual.', true);
-    byId('consignCost').focus();
+  if (!depositor || !itemName || price < 1 || qty < 1) {
+    showToast('Lengkapi nama penitip, barang, harga jual, dan jumlah.', true);
     return;
   }
   var data = getData();
@@ -50,7 +51,7 @@ async function saveConsignment(event) {
     itemName: itemName,
     category: category,
     price: price,
-    costPrice: cost,
+    costPrice: price - consignCoopShare(price),
     initialQty: qty
   };
   if (editingId) {
@@ -108,8 +109,6 @@ function editConsignment(id) {
   byId('consignItemName').value = item.itemName;
   byId('consignCategory').value = consignCategory(item);
   setMoney('consignPrice', item.price);
-  if (typeof item.costPrice === 'number') setMoney('consignCost', item.costPrice);
-  else byId('consignCost').value = '';
   setMoney('consignQty', item.initialQty);
   showEditControls('consign', 'Ubah Barang Titipan', item.photo);
   updateConsignProfit();

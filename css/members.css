@@ -126,3 +126,132 @@
   text-align: center;
 }
 
+.member-card {
+  display: flex;
+  flex-direction: column;
+  width: 85.6mm;
+  height: 54mm;
+  border: 0.3mm solid #1f4232;
+  border-radius: 3mm;
+  overflow: hidden;
+  background: #fff;
+  break-inside: avoid;
+}
+
+.member-card-head {
+  display: flex;
+  flex-direction: column;
+  padding: 1.6mm 3.5mm;
+  background: #1f4232 !important;
+  color: #fff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.member-card-head strong {
+  font-size: 10pt;
+  letter-spacing: 0.04em;
+}
+
+.member-card-head span {
+  font-size: 6.5pt;
+  opacity: 0.9;
+}
+
+.member-card-body {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  padding: 2.5mm 3.5mm;
+  min-height: 0;
+}
+
+.member-card-photo {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18mm;
+  height: 18mm;
+  border-radius: 2mm;
+  border: 0.2mm solid #999;
+  object-fit: cover;
+  background: #e4f0e9 !important;
+  font-size: 16pt;
+  font-weight: 700;
+  color: #1f4232;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.member-card-info {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6mm;
+  min-width: 0;
+}
+
+.member-card-info strong {
+  font-size: 9.5pt;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.member-card-info span {
+  font-size: 7.5pt;
+  color: #333;
+}
+
+.member-card-info .member-card-no {
+  font-size: 9pt;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #1f4232;
+}
+
+.member-card-qr {
+  flex: 0 0 auto;
+  width: 20mm;
+  height: 20mm;
+}
+
+.member-card-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.member-card-foot {
+  padding: 1.2mm 3.5mm;
+  border-top: 0.2mm solid #cfd8d3;
+  font-size: 6pt;
+  color: #555;
+  text-align: center;
+}
+
+.card-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 16px;
+  background: rgba(15, 25, 20, 0.72);
+}
+
+.card-preview-frame {
+  flex: 0 0 auto;
+}
+
+.card-preview .member-card {
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+}
+
+.card-preview-close {
+  min-width: 140px;
+}

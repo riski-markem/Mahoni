@@ -43,6 +43,9 @@ function renderReports() {
     infoCard('Selisih kas', hasClosed ? signedRupiah(diffTotal) : '-');
 }
 
+var PAYMENT_LABELS = { CASH: 'Cash', QR: 'Transfer / QR', HUTANG: 'Hutang' };
+var CONSIGN_STATUS_LABELS = { ACTIVE: 'Aktif', CARRIED_OVER: 'Ditinggal', RETURNED: 'Diambil' };
+
 function exportSalesCSV() {
   var date = byId('reportDate').value;
   var selected = indexShifts(shiftsForReportDate());
@@ -56,7 +59,7 @@ function exportSalesCSV() {
         trx.id,
         shift ? 'Shift ' + shift.shiftNumber : '',
         shift ? shift.cashierName : '',
-        trx.paymentMethod,
+        PAYMENT_LABELS[trx.paymentMethod] || trx.paymentMethod,
         line.type === 'COOP' ? 'Koperasi' : 'Titipan',
         line.name,
         line.price,
@@ -70,11 +73,19 @@ function exportSalesCSV() {
     showToast('Tidak ada transaksi pada tanggal ini.', true);
     return;
   }
-  exportCSV(
-    'mahoni-penjualan-' + date + '.csv',
-    ['Waktu', 'ID Transaksi', 'Shift', 'Kasir', 'Metode Bayar', 'Jenis', 'Barang', 'Harga', 'Qty', 'Subtotal', 'Pembeli'],
-    rows
-  );
+  exportXLSX('mahoni-penjualan-' + date + '.xlsx', 'Penjualan ' + date, [
+    { header: 'Waktu', width: 19 },
+    { header: 'ID Transaksi', width: 24 },
+    { header: 'Shift', width: 10 },
+    { header: 'Kasir', width: 16 },
+    { header: 'Metode Bayar', width: 15 },
+    { header: 'Jenis', width: 12 },
+    { header: 'Barang', width: 30 },
+    { header: 'Harga', width: 14, type: 'money' },
+    { header: 'Qty', width: 8, type: 'count', total: true },
+    { header: 'Subtotal', width: 16, type: 'money', total: true },
+    { header: 'Pembeli', width: 20 }
+  ], rows);
 }
 
 function exportDebtCSV() {
@@ -95,7 +106,16 @@ function exportDebtCSV() {
     showToast('Belum ada data hutang.', true);
     return;
   }
-  exportCSV('mahoni-hutang-' + todayDate() + '.csv', ['Nama', 'No. Member', 'Catatan', 'Tanggal', 'Shift', 'Nominal', 'Status', 'Tanggal Lunas'], rows);
+  exportXLSX('mahoni-hutang-' + todayDate() + '.xlsx', 'Hutang', [
+    { header: 'Nama', width: 24 },
+    { header: 'No. Member', width: 14 },
+    { header: 'Catatan', width: 26 },
+    { header: 'Tanggal', width: 19 },
+    { header: 'Shift', width: 10 },
+    { header: 'Nominal', width: 16, type: 'money', total: true },
+    { header: 'Status', width: 14 },
+    { header: 'Tanggal Lunas', width: 19 }
+  ], rows);
 }
 
 function exportConsignmentCSV() {
@@ -115,16 +135,27 @@ function exportConsignmentCSV() {
       item.returnedQty,
       item.status === 'CARRIED_OVER' ? consignRemaining(item) : 0,
       consignRemaining(item),
-      item.status
+      CONSIGN_STATUS_LABELS[item.status] || item.status
     ];
   });
   if (!rows.length) {
     showToast('Belum ada data titipan.', true);
     return;
   }
-  exportCSV(
-    'mahoni-titipan-' + todayDate() + '.csv',
-    ['Penitip', 'Barang', 'Harga Jual', 'Harga Setor', 'Untung/Unit', 'Jumlah Awal', 'Terjual', 'Nilai Terjual', 'Hak Penitip', 'Untung Koperasi', 'Diambil', 'Ditinggal', 'Sisa', 'Status'],
-    rows
-  );
+  exportXLSX('mahoni-titipan-' + todayDate() + '.xlsx', 'Titipan', [
+    { header: 'Penitip', width: 18 },
+    { header: 'Barang', width: 28 },
+    { header: 'Harga Jual', width: 14, type: 'money' },
+    { header: 'Harga Setor', width: 14, type: 'money' },
+    { header: 'Untung/Unit', width: 14, type: 'money' },
+    { header: 'Jumlah Awal', width: 12, type: 'count', total: true },
+    { header: 'Terjual', width: 10, type: 'count', total: true },
+    { header: 'Nilai Terjual', width: 16, type: 'money', total: true },
+    { header: 'Hak Penitip', width: 16, type: 'money', total: true },
+    { header: 'Untung Koperasi', width: 17, type: 'money', total: true },
+    { header: 'Diambil', width: 10, type: 'count', total: true },
+    { header: 'Ditinggal', width: 11, type: 'count', total: true },
+    { header: 'Sisa', width: 8, type: 'count', total: true },
+    { header: 'Status', width: 13 }
+  ], rows);
 }

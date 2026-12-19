@@ -32,8 +32,8 @@
 </head>
 <body class="home-mode">
   <header class="topbar">
-    <button id="backBtn" aria-label="Kembali" onclick="goBack()" hidden>←</button>
-    <svg id="storeIcon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l2-6h16l2 6a3.33 3.33 0 0 1-6.66 0 3.34 3.34 0 0 1-6.68 0A3.33 3.33 0 0 1 2 9ZM4 12v9h16v-9M10 21v-6h4v6M9 4l-.34 5M15 4l.34 5"/></svg>
+    <button id="backBtn" aria-label="Kembali" onclick="goBack()" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <img id="storeIcon" src="icons/icon-512.png" alt="Logo Mahoni Space" width="36" height="36">
     <div class="topbar-brand">
       <h1 id="pageTitle">Mahoni Space</h1>
       <div class="topbar-meta">Mahoni Space <span id="clockText" class="topbar-clock"></span></div>
@@ -136,16 +136,16 @@
             <span>Harga jual</span>
             <input type="text" id="consignPrice" class="input" inputmode="numeric" autocomplete="off" data-money required oninput="updateConsignProfit()">
           </label>
-          <label class="field">
-            <span>Harga setor ke penitip</span>
-            <input type="text" id="consignCost" class="input" inputmode="numeric" autocomplete="off" data-money required oninput="updateConsignProfit()">
-          </label>
+          <div class="field">
+            <span>Hak penitip / unit</span>
+            <strong id="consignPayout" class="diff-value">Rp 0</strong>
+          </div>
           <label class="field">
             <span>Jumlah awal</span>
             <input type="text" id="consignQty" class="input" inputmode="numeric" autocomplete="off" data-money required>
           </label>
           <div class="field">
-            <span>Untung koperasi / unit</span>
+            <span>Untung koperasi (10%) / unit</span>
             <strong id="consignProfit" class="diff-value">Rp 0</strong>
           </div>
           <div class="field">
@@ -412,7 +412,7 @@
           </table>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn btn-ghost" onclick="exportSalesCSV()">Ekspor Penjualan CSV</button>
+          <button type="button" class="btn btn-ghost" onclick="exportSalesCSV()">Ekspor Penjualan Excel</button>
         </div>
       </div>
 
@@ -442,8 +442,8 @@
           </table>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn btn-ghost" onclick="exportDebtCSV()">Ekspor Hutang CSV</button>
-          <button type="button" class="btn btn-ghost" onclick="exportConsignmentCSV()">Ekspor Titipan CSV</button>
+          <button type="button" class="btn btn-ghost" onclick="exportDebtCSV()">Ekspor Hutang Excel</button>
+          <button type="button" class="btn btn-ghost" onclick="exportConsignmentCSV()">Ekspor Titipan Excel</button>
         </div>
       </div>
 

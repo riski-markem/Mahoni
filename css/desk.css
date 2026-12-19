@@ -12,6 +12,11 @@ button:focus-visible{outline:3px solid #ebaa36;outline-offset:2px}
 .home-mode .topbar-meta{display:none}
 #backBtn,#accountBtn{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#ffffff19;color:white;font-size:25px;line-height:1}
 #accountBtn{background:#dcfce7;color:var(--green-900);font-size:19px;font-weight:750}
+#backBtn{display:inline-flex;align-items:center;justify-content:center;padding:0;margin-left:-6px}
+#backBtn[hidden]{display:none!important}
+#backBtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#backBtn:active{background:#ffffff33}
+#storeIcon{flex:none;width:36px;height:36px;border-radius:10px;object-fit:cover}
 .shift-badge{max-width:44%;font-size:clamp(12px,1.5vw,14px)}
 .content{min-width:0}
 .chip,.sub-views .chip,.consign-views .chip,.btn,.qty-btn,.sheet-close{min-height:44px}
