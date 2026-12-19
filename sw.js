@@ -1,7 +1,7 @@
 'use strict';
 
 const PREFIX = 'kasir-mahoni-space:' + self.registration.scope + ':';
-const CACHE_NAME = PREFIX + 'v18';
+const CACHE_NAME = PREFIX + 'v19';
 const SHELL = [
   './',
   'index.html', 'css/desk.css', 'js/components/desk.js', 'icons/menu.png',
