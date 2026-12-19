@@ -101,6 +101,23 @@ async function openShift(event) {
     return;
   }
   var number = parseInt(byId('openShiftNumber').value, 10);
+  var opening = toAmount(byId('openingCash').value);
+  var previous = lastClosedShift();
+  var handedOver = previous && typeof previous.physicalCash === 'number';
+  if (handedOver && opening !== previous.physicalCash) {
+    var gap = opening - previous.physicalCash;
+    var proceed = await confirmAction(
+      'Modal awal berbeda',
+      'Uang fisik shift sebelumnya: ' + formatRupiah(previous.physicalCash) +
+        '\nModal awal yang diisi: ' + formatRupiah(opening) +
+        '\nSelisih: ' + signedRupiah(gap) +
+        '\n\nPastikan uang di laci sudah dihitung bersama kasir sebelumnya.',
+      'Tetap Buka Shift',
+      true
+    );
+    if (!proceed) return;
+    if (!canSave() || getActiveShift()) return;
+  }
   var data = getData();
   var baseId = generateShiftId(number);
   var id = baseId;
@@ -109,16 +126,21 @@ async function openShift(event) {
     id = baseId + '-' + suffix;
     suffix += 1;
   }
-  data.shifts.push({
+  var created = {
     id: id,
     shiftNumber: number,
     cashierName: cashier,
     openedAt: toLocalISO(),
-    openingCash: toAmount(byId('openingCash').value),
+    openingCash: opening,
     closedAt: null,
     physicalCash: null,
     status: 'OPEN'
-  });
+  };
+  if (handedOver) {
+    created.previousShiftId = previous.id;
+    created.handoverGap = opening - previous.physicalCash;
+  }
+  data.shifts.push(created);
   if (!await commit()) return;
   byId('openingCash').value = '';
   delete byId('openShiftPanel').dataset.dirty;
@@ -126,11 +148,40 @@ async function openShift(event) {
   showToast('Shift ' + number + ' dibuka oleh ' + cashier + '.');
 }
 
+function lastClosedShift() {
+  return getData().shifts.filter(function (shift) {
+    return shift.status === 'CLOSED' && shift.closedAt;
+  }).sort(function (a, b) {
+    return a.closedAt < b.closedAt ? 1 : -1;
+  })[0] || null;
+}
+
+function renderHandoverInfo() {
+  var node = byId('handoverInfo');
+  var previous = lastClosedShift();
+  if (!previous || typeof previous.physicalCash !== 'number') {
+    node.hidden = true;
+    node.innerHTML = '';
+    return;
+  }
+  node.hidden = false;
+  node.innerHTML =
+    summaryLine('Serah terima dari', 'Shift ' + previous.shiftNumber + ' · ' + previous.cashierName) +
+    summaryLine('Ditutup', formatDateTime(previous.closedAt)) +
+    summaryLine('Uang fisik di laci', formatRupiah(previous.physicalCash), true) +
+    (previous.cashDiff ? summaryLine('Selisih kas shift itu', signedRupiah(previous.cashDiff)) : '') +
+    (previous.handoverNote ? summaryLine('Catatan', previous.handoverNote) : '');
+  if (byId('openingCash').value === '' && !byId('openShiftPanel').dataset.dirty) setMoney('openingCash', previous.physicalCash);
+}
+
 function renderShiftPanel() {
   var shift = getActiveShift();
   byId('openShiftPanel').hidden = !!shift;
   byId('activeShiftPanel').hidden = !shift;
-  if (!shift) return;
+  if (!shift) {
+    renderHandoverInfo();
+    return;
+  }
 
   var totals = shiftTotals(shift.id);
   byId('activeShiftInfo').innerHTML =
@@ -178,10 +229,12 @@ function closeShift() {
   var totals = shiftTotals(shift.id);
   var expected = expectedCash(shift, totals);
   var diff = physical - expected;
+  var note = byId('handoverNote').value.trim().slice(0, 300);
 
   confirmAction(
     'Tutup Shift ' + shift.shiftNumber,
     'Uang seharusnya: ' + formatRupiah(expected) + '\nUang fisik: ' + formatRupiah(physical) + '\nSelisih: ' + signedRupiah(diff) +
+      '\nModal awal shift berikutnya: ' + formatRupiah(physical) +
       '\n\nShift tidak bisa dibuka lagi setelah ditutup.',
     'Tutup Shift',
     true
@@ -199,12 +252,14 @@ function closeShift() {
     current.expectedCash = expected;
     current.cashDiff = diff;
     current.totals = shiftTotals(current.id);
+    if (note) current.handoverNote = note;
     if (!await commit()) return;
     byId('physicalCash').value = '';
+    byId('handoverNote').value = '';
     renderActivePage();
     openModal({
       title: 'Shift ditutup',
-      message: 'Total omzet: ' + formatRupiah(current.totals.total) + '\nSelisih kas: ' + signedRupiah(diff),
+      message: 'Total omzet: ' + formatRupiah(current.totals.total) + '\nSelisih kas: ' + signedRupiah(diff) + '\nSerahkan uang ' + formatRupiah(physical) + ' ke kasir berikutnya.',
       confirmLabel: 'Selesai',
       showCancel: false
     });
