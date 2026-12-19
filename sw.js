@@ -1,7 +1,7 @@
 'use strict';
 
 const PREFIX = 'kasir-mahoni-space:' + self.registration.scope + ':';
-const CACHE_NAME = PREFIX + 'v15';
+const CACHE_NAME = PREFIX + 'v16';
 const SHELL = [
   './',
   'index.html', 'css/desk.css', 'js/components/desk.js', 'icons/menu.png',
@@ -61,12 +61,10 @@ self.addEventListener('install', event => {
   ));
 });
 
-// Biarkan tab kasir lama menyelesaikan sesi sebelum versi berikutnya mengambil alih.
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
       if (key.startsWith(PREFIX) && key !== CACHE_NAME) await caches.delete(key);
-      // Cache lama tanpa penanda scope bisa digunakan instalasi lain. Biarkan tetap terpisah.
     }
     await self.clients.claim();
   })());
@@ -85,7 +83,6 @@ self.addEventListener('fetch', event => {
       const hit = await cache.match(url.href);
       if (hit) return hit;
     } catch (err) {
-      // Muat dari jaringan jika penyimpanan browser tidak tersedia.
     }
     return fetch(request);
   })());
