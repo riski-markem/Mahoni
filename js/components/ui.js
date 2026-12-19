@@ -100,7 +100,6 @@ function showEditControls(prefix, title, photo) {
   byId(prefix + 'CancelBtn').hidden = false;
 }
 
-// Simpan isi saat form dibuka agar perubahan perangkat lain tidak tertimpa.
 var editSnapshots = new Map();
 
 function rememberEdit(prefix, row) {
