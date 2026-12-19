@@ -8,7 +8,6 @@ function quoteFor(lines, shift) {
   })]);
 }
 
-// A missing acknowledgement must not turn into another sale on retry.
 var pendingSaleId = null;
 async function verifyPreviousSale() {
   var id = pendingSaleId;
@@ -149,7 +148,7 @@ async function checkout() {
     totalAmount: total,
     items: lines.map(function (line) {
       var entry = { type: line.type, refId: line.refId, name: line.name, price: line.price, qty: line.qty };
-      if (line.type === 'CONSIGNMENT' && typeof line.cost === 'number') entry.cost = line.cost;
+      if (typeof line.cost === 'number') entry.cost = line.cost;
       return entry;
     })
   };
@@ -196,7 +195,6 @@ async function checkout() {
     trx.paidAt = null;
   }
 
-  // Siapkan perubahan tanpa mengurangi stok atau mencatat penjualan sebelum konfirmasi.
   var draft = Object.assign({}, data, {
     cooperativeProducts: data.cooperativeProducts.slice(),
     consignmentItems: data.consignmentItems.slice(),
