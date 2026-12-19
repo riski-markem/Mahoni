@@ -1,8 +1,20 @@
 'use strict';
 
+function debtPeriodRange() {
+  var periodInput = byId('debtPeriod');
+  var period = periodInput ? periodInput.value : 'ALL';
+  if (period !== 'WEEK' && period !== 'MONTH') return null;
+  var dateInput = byId('debtDate');
+  return periodRange(period, dateInput && dateInput.value ? dateInput.value : todayDate());
+}
+
 function debtTransactions() {
+  var range = debtPeriodRange();
   return getData().transactions.filter(function (trx) {
-    return trx.paymentMethod === 'HUTANG';
+    if (trx.paymentMethod !== 'HUTANG') return false;
+    if (!range) return true;
+    var day = trx.timestamp.slice(0, 10);
+    return day >= range.from && day <= range.to;
   }).sort(function (a, b) {
     return a.timestamp < b.timestamp ? 1 : -1;
   });
@@ -32,19 +44,29 @@ function renderDebts() {
     return true;
   });
 
+  var range = debtPeriodRange();
   var unpaidByName = Object.create(null);
   var unpaidTotal = 0;
+  var paidTotal = 0;
   all.forEach(function (trx) {
-    if (trx.debtStatus === 'LUNAS') return;
+    if (trx.debtStatus === 'LUNAS') {
+      paidTotal += trx.totalAmount;
+      return;
+    }
     var label = debtorLabel(trx);
     unpaidByName[label] = (unpaidByName[label] || 0) + trx.totalAmount;
     unpaidTotal += trx.totalAmount;
   });
   var names = Object.keys(unpaidByName).sort();
-  byId('debtTotal').innerHTML = names.length
+  var periodLines = range
+    ? summaryLine('Periode', periodLabel(range)) +
+      summaryLine('Hutang tercatat', formatRupiah(unpaidTotal + paidTotal)) +
+      summaryLine('Sudah lunas', formatRupiah(paidTotal))
+    : '';
+  byId('debtTotal').innerHTML = periodLines + (names.length
     ? names.map(function (name) { return summaryLine(name, formatRupiah(unpaidByName[name])); }).join('') +
       summaryLine('Total belum lunas', formatRupiah(unpaidTotal), true)
-    : '';
+    : '');
 
   byId('debtBody').innerHTML = rows.length
     ? rows.map(function (trx) {
@@ -58,7 +80,7 @@ function renderDebts() {
           '<td>' + (paid ? formatDateOnly(trx.paidAt) : '<button type="button" class="btn btn-small btn-primary" onclick="markDebtPaid(\'' + safeId(trx.id) + '\')">Tandai Lunas</button>') + '</td>' +
           '</tr>';
       }).join('')
-    : '<tr><td colspan="6" class="empty">Tidak ada data hutang.</td></tr>';
+    : '<tr><td colspan="6" class="empty">' + (range ? 'Tidak ada hutang pada periode ini.' : 'Tidak ada data hutang.') + '</td></tr>';
 }
 
 function markDebtPaid(id) {
@@ -89,7 +111,6 @@ function memberUnpaidTotal(memberId) {
   return total;
 }
 
-// Hanya dipakai selama satu render. Checkout selalu membaca transaksi terkini.
 function unpaidByMember(transactions) {
   var sums = new Map();
   transactions.forEach(function (trx) {
