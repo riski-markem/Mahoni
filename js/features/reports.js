@@ -139,11 +139,14 @@ function exportConsignmentCSV() {
       item.soldQty,
       item.soldQty * item.price,
       known ? item.soldQty * item.costPrice : '',
+      known ? consignPaidAmount(item) : '',
+      known ? consignOwed(item) : '',
       known ? item.soldQty * (item.price - item.costPrice) : '',
       item.returnedQty,
       item.status === 'CARRIED_OVER' ? consignRemaining(item) : 0,
       consignRemaining(item),
-      CONSIGN_STATUS_LABELS[item.status] || item.status
+      CONSIGN_STATUS_LABELS[item.status] || item.status,
+      !known || item.soldQty === 0 ? '' : consignUnpaidQty(item) > 0 ? 'Belum dibayar' : 'Lunas'
     ];
   });
   if (!rows.length) {
@@ -160,10 +163,13 @@ function exportConsignmentCSV() {
     { header: 'Terjual', width: 10, type: 'count', total: true },
     { header: 'Nilai Terjual', width: 16, type: 'money', total: true },
     { header: 'Hak Penitip', width: 16, type: 'money', total: true },
+    { header: 'Sudah Dibayar', width: 16, type: 'money', total: true },
+    { header: 'Belum Dibayar', width: 16, type: 'money', total: true },
     { header: 'Untung Koperasi', width: 17, type: 'money', total: true },
     { header: 'Diambil', width: 10, type: 'count', total: true },
     { header: 'Ditinggal', width: 11, type: 'count', total: true },
     { header: 'Sisa', width: 8, type: 'count', total: true },
-    { header: 'Status', width: 13 }
+    { header: 'Status', width: 13 },
+    { header: 'Status Bayar', width: 15 }
   ], rows);
 }
