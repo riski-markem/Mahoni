@@ -14,6 +14,32 @@ function isConsignSellable(item) {
   return item.status !== 'RETURNED' && consignRemaining(item) > 0;
 }
 
+var showDepositorArchive = false;
+
+function consignUnpaidQty(item) {
+  if (typeof item.costPrice !== 'number') return 0;
+  return Math.max(0, item.soldQty - (item.paidQty || 0));
+}
+
+function consignOwed(item) {
+  return consignUnpaidQty(item) * (item.costPrice || 0);
+}
+
+function consignPaidAmount(item) {
+  if (typeof item.costPrice !== 'number') return 0;
+  return Math.min(item.soldQty, item.paidQty || 0) * item.costPrice;
+}
+
+function isConsignSettled(item) {
+  return !isConsignSellable(item) && consignUnpaidQty(item) === 0;
+}
+
+function consignPaymentBadge(item) {
+  if (consignUnpaidQty(item) > 0) return '<span class="badge badge-warning">Belum dibayar</span>';
+  if (item.soldQty > 0) return '<span class="badge badge-success">Lunas</span>';
+  return '';
+}
+
 function updateConsignProfit() {
   var price = toAmount(byId('consignPrice').value);
   var share = consignCoopShare(price);
@@ -132,9 +158,9 @@ function renderConsignments() {
   var rows = data.consignmentItems.slice().reverse().filter(function (item) {
     var query = byId('consignQuery').value.trim().toLowerCase();
     if (!(item.itemName + ' ' + item.depositorName).toLowerCase().includes(query)) return false;
-    var active = isConsignSellable(item);
-    if (filter === 'ACTIVE') return active;
-    if (filter === 'DONE') return !active;
+    if (filter === 'ACTIVE') return isConsignSellable(item);
+    if (filter === 'UNPAID') return consignUnpaidQty(item) > 0;
+    if (filter === 'DONE') return isConsignSettled(item);
     return true;
   });
 
@@ -145,6 +171,9 @@ function renderConsignments() {
         var thumb = stockThumbnail(item.photo, item.itemName);
         var actions = '<div class="stock-actions">' +
           '<button type="button" class="btn btn-small btn-ghost" onclick="editConsignment(\'' + safeId(item.id) + '\')">Ubah</button>' +
+          (consignUnpaidQty(item) > 0
+            ? '<button type="button" class="btn btn-small btn-primary" onclick="payConsignment(\'' + safeId(item.id) + '\')">Bayar</button>'
+            : '') +
           (isConsignSellable(item)
             ? '<button type="button" class="btn btn-small btn-ghost" onclick="takeRemaining(\'' + safeId(item.id) + '\')">Ambil Sisa</button>' +
               '<button type="button" class="btn btn-small btn-ghost" onclick="carryOver(\'' + safeId(item.id) + '\')">Tinggal</button>'
@@ -154,13 +183,15 @@ function renderConsignments() {
           '<div class="stock-main">' + thumb +
           '<div class="stock-info"><span class="stock-name">' + escapeHtml(item.itemName) + '</span>' +
           '<span class="stock-meta">Penitip: ' + escapeHtml(item.depositorName) + '</span>' +
-          '<span class="stock-meta"><span class="badge badge-muted">' + CATEGORY_LABELS[consignCategory(item)] + '</span>' + consignStatusBadge(item) + '</span></div>' +
+          '<span class="stock-meta"><span class="badge badge-muted">' + CATEGORY_LABELS[consignCategory(item)] + '</span>' + consignStatusBadge(item) + consignPaymentBadge(item) + '</span></div>' +
           '<div class="stock-qty"><strong>' + remaining + '</strong><span>Sisa</span></div></div>' +
           '<dl class="stat-grid">' +
           statCell('Harga jual', formatRupiah(item.price)) +
           statCell('Harga setor', unitProfit === null ? '-' : formatRupiah(item.costPrice)) +
           statCell('Untung/unit', unitProfit === null ? '-' : formatRupiah(unitProfit)) +
           statCell('Awal / Terjual', item.initialQty + ' / ' + item.soldQty) +
+          statCell('Belum dibayar', formatRupiah(consignOwed(item))) +
+          statCell('Sudah dibayar', formatRupiah(consignPaidAmount(item))) +
           '</dl>' + actions + '</article>';
       }).join('')
     : '<div class="empty">Belum ada data titipan.</div>';
@@ -170,35 +201,106 @@ function renderConsignments() {
   var grouped = Object.create(null);
   data.consignmentItems.forEach(function (item) {
     var key = item.depositorName;
-    if (!grouped[key]) grouped[key] = { initial: 0, sold: 0, value: 0, payable: 0, profit: 0, returned: 0, carried: 0 };
+    if (!grouped[key]) grouped[key] = { sold: 0, value: 0, owed: 0, paid: 0, profit: 0, returned: 0, carried: 0, live: 0, unpaidItems: 0 };
     var group = grouped[key];
-    group.initial += item.initialQty;
     group.sold += item.soldQty;
     group.value += item.soldQty * item.price;
-    if (typeof item.costPrice === 'number') {
-      group.payable += item.soldQty * item.costPrice;
-      group.profit += item.soldQty * (item.price - item.costPrice);
-    }
+    group.owed += consignOwed(item);
+    group.paid += consignPaidAmount(item);
+    if (consignUnpaidQty(item) > 0) group.unpaidItems += 1;
+    if (typeof item.costPrice === 'number') group.profit += item.soldQty * (item.price - item.costPrice);
     group.returned += item.returnedQty;
     if (item.status === 'CARRIED_OVER') group.carried += consignRemaining(item);
+    if (isConsignSellable(item)) group.live += consignRemaining(item);
   });
 
-  var names = Object.keys(grouped).sort();
-  byId('consignSummaryList').innerHTML = names.length
-    ? names.map(function (name) {
+  var names = Object.keys(grouped).sort(function (a, b) {
+    return (grouped[b].owed - grouped[a].owed) || (a < b ? -1 : a > b ? 1 : 0);
+  });
+  var archived = names.filter(function (name) { return grouped[name].owed === 0 && grouped[name].live === 0; });
+  var visible = showDepositorArchive ? names : names.filter(function (name) { return archived.indexOf(name) === -1; });
+
+  var toggle = archived.length
+    ? '<button type="button" class="btn btn-small btn-ghost" onclick="toggleDepositorArchive()">' +
+      (showDepositorArchive ? 'Sembunyikan arsip' : 'Tampilkan arsip (' + archived.length + ')') + '</button>'
+    : '';
+
+  byId('consignSummaryList').innerHTML = toggle + (visible.length
+    ? visible.map(function (name) {
         var g = grouped[name];
         return '<article class="stock-card">' +
-          '<div class="stock-main"><div class="stock-info"><span class="stock-name">' + escapeHtml(name) + '</span></div></div>' +
+          '<div class="stock-main"><div class="stock-info"><span class="stock-name">' + escapeHtml(name) + '</span>' +
+          '<span class="stock-meta">' + (g.owed > 0
+            ? '<span class="badge badge-warning">Belum dibayar</span>'
+            : g.live > 0 ? '<span class="badge badge-consign">Barang masih dijual</span>' : '<span class="badge badge-success">Lunas</span>') +
+          '</span></div></div>' +
           '<dl class="stat-grid">' +
-          statCell('Awal', g.initial) +
+          statCell('Belum dibayar', formatRupiah(g.owed)) +
+          statCell('Sudah dibayar', formatRupiah(g.paid)) +
           statCell('Terjual', g.sold) +
           statCell('Nilai terjual', formatRupiah(g.value)) +
-          statCell('Hak penitip', formatRupiah(g.payable)) +
           statCell('Untung koperasi', formatRupiah(g.profit)) +
+          statCell('Sisa dijual', g.live) +
           statCell('Diambil / Ditinggal', g.returned + ' / ' + g.carried) +
-          '</dl></article>';
+          '</dl>' +
+          (g.owed > 0
+            ? '<div class="stock-actions"><button type="button" class="btn btn-small btn-primary" onclick="payDepositorBy(\'' + depositorToken(name) + '\')">Bayar Penitip</button></div>'
+            : '') +
+          '</article>';
       }).join('')
-    : '<div class="empty">Belum ada rekap.</div>';
+    : '<div class="empty">Tidak ada penitip yang perlu diurus.</div>');
+}
+
+function toggleDepositorArchive() {
+  showDepositorArchive = !showDepositorArchive;
+  renderConsignments();
+}
+
+function depositorToken(name) {
+  return encodeURIComponent(name).replace(/'/g, '%27');
+}
+
+function payDepositorBy(token) {
+  var name = decodeURIComponent(token);
+  var items = getData().consignmentItems.filter(function (item) {
+    return item.depositorName === name && consignUnpaidQty(item) > 0;
+  });
+  if (!items.length) {
+    showToast('Tidak ada hak penitip yang belum dibayar.', true);
+    return;
+  }
+  settleConsignments(name, items);
+}
+
+function payConsignment(id) {
+  var item = findConsignment(id);
+  if (!item || consignUnpaidQty(item) < 1) return;
+  settleConsignments(item.depositorName, [item]);
+}
+
+function settleConsignments(name, items) {
+  var ids = items.map(function (item) { return item.id; });
+  var snapshot = JSON.stringify(items);
+  var total = items.reduce(function (sum, item) { return sum + consignOwed(item); }, 0);
+  confirmAction('Bayar penitip', name + '\n' + items.length + ' barang terjual belum dibayar.\nTotal dibayar: ' + formatRupiah(total), 'Bayar').then(async function (ok) {
+    if (!canSave()) return;
+    if (!ok) return;
+    var current = ids.map(findConsignment).filter(Boolean);
+    if (current.length !== ids.length || JSON.stringify(current) !== snapshot) {
+      showToast('Data berubah. Periksa kembali.', true);
+      return;
+    }
+    var at = toLocalISO();
+    current.forEach(function (item) {
+      var qty = consignUnpaidQty(item);
+      item.payments = (item.payments || []).concat({ at: at, qty: qty, amount: qty * item.costPrice });
+      item.paidQty = item.soldQty;
+    });
+    var saved = current.length === 1 ? await commitRecord('consignmentItems', current[0]) : await commit();
+    if (!saved) return;
+    renderActivePage();
+    showToast('Pembayaran ' + formatRupiah(total) + ' untuk ' + name + ' tercatat.');
+  });
 }
 
 function findConsignment(id) {
