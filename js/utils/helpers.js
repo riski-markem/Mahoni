@@ -69,6 +69,34 @@ function todayDate() {
   return toLocalISO().slice(0, 10);
 }
 
+function dateKey(date) {
+  return date.getFullYear() + '-' + pad(date.getMonth() + 1, 2) + '-' + pad(date.getDate(), 2);
+}
+
+function periodRange(period, value) {
+  var parts = String(value || todayDate()).split('-');
+  var base = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  if (isNaN(base.getTime())) base = new Date();
+  var y = base.getFullYear();
+  var m = base.getMonth();
+  var d = base.getDate();
+  var from = base;
+  var to = base;
+  if (period === 'WEEK') {
+    var back = (base.getDay() + 6) % 7;
+    from = new Date(y, m, d - back);
+    to = new Date(y, m, d - back + 6);
+  } else if (period === 'MONTH') {
+    from = new Date(y, m, 1);
+    to = new Date(y, m + 1, 0);
+  }
+  return { from: dateKey(from), to: dateKey(to), single: period !== 'WEEK' && period !== 'MONTH' };
+}
+
+function periodLabel(range) {
+  return range.single ? formatDateOnly(range.from) : formatDateOnly(range.from) + ' - ' + formatDateOnly(range.to);
+}
+
 function formatDateTime(iso) {
   if (!iso) return '-';
   return formatDateOnly(iso) + ' ' + iso.slice(11, 16);
