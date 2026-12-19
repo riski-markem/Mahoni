@@ -12,6 +12,19 @@ function renderLowStock() {
   byId('lowStockCount').textContent = low.length + ' menipis';
 }
 
+function hasCost(product) {
+  return typeof product.cost === 'number' && product.cost >= 0;
+}
+
+function productCostLine(product) {
+  if (!hasCost(product)) return '<span class="badge badge-muted">Modal belum diisi</span>';
+  var margin = product.price - product.cost;
+  return '<span>Modal ' + formatRupiah(product.cost) + '</span>' +
+    (margin < 0
+      ? '<span class="badge badge-danger">Rugi ' + formatRupiah(-margin) + '</span>'
+      : '<span class="badge badge-success">Laba ' + formatRupiah(margin) + '</span>');
+}
+
 function renderProducts() {
   var q = byId('stockQuery').value.trim().toLowerCase();
   var filter = byId('stockFilter').value;
@@ -27,7 +40,8 @@ function renderProducts() {
           '<div class="stock-info"><span class="stock-name">' + escapeHtml(product.name) + '</span>' +
           '<span class="stock-meta"><span class="badge badge-muted">' + CATEGORY_LABELS[productCategory(product)] + '</span>' +
           (product.stock === 0 ? '<span class="sold">Habis</span>' : low ? '<span class="badge badge-warning">Menipis</span>' : '') + '</span>' +
-          '<span class="stock-meta"><span class="stock-price">' + formatRupiah(product.price) + '</span><span>Min ' + product.minStock + '</span></span></div>' +
+          '<span class="stock-meta"><span class="stock-price">' + formatRupiah(product.price) + '</span><span>Min ' + product.minStock + '</span></span>' +
+          '<span class="stock-meta">' + productCostLine(product) + '</span></div>' +
           '<div class="stock-qty"><strong>' + product.stock + '</strong><span>Stok</span></div></div>' +
           '<div class="stock-actions">' +
           '<button type="button" class="btn btn-small btn-primary" onclick="restockProduct(\'' + id + '\')">+ Restock</button>' +
@@ -76,16 +90,21 @@ async function saveProduct(event) {
     stock: toAmount(byId('productStock').value),
     minStock: toAmount(byId('productMinStock').value)
   };
+  var costRaw = byId('productCost').value.trim();
+  var cost = costRaw === '' ? null : toAmount(costRaw);
 
   var photo = uiState.photos.product;
   if (editingId) {
     var existing = findRecord('cooperativeProducts', editingId);
     if (existing) {
       Object.assign(existing, fields);
+      if (cost === null) delete existing.cost;
+      else existing.cost = cost;
       applyPhotoChange(existing, photo);
     }
   } else {
     var created = Object.assign({ id: generateId('PRD') }, fields);
+    if (cost !== null) created.cost = cost;
     applyPhotoChange(created, photo);
     data.cooperativeProducts.push(created);
   }
@@ -107,6 +126,8 @@ function editProduct(id) {
   byId('productName').value = product.name;
   byId('productCategory').value = productCategory(product);
   setMoney('productPrice', product.price);
+  if (hasCost(product)) setMoney('productCost', product.cost);
+  else byId('productCost').value = '';
   setMoney('productStock', product.stock);
   setMoney('productMinStock', product.minStock);
   showEditControls('product', 'Ubah Produk Koperasi', product.photo);
