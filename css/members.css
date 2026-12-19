@@ -140,12 +140,30 @@
 
 .member-card-head {
   display: flex;
-  flex-direction: column;
-  padding: 1.6mm 3.5mm;
+  align-items: center;
+  gap: 2.5mm;
+  padding: 1.4mm 3.5mm;
   background: #1f4232 !important;
   color: #fff;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
+}
+
+.member-card-logo {
+  flex: 0 0 auto;
+  width: 9mm;
+  height: 9mm;
+  border-radius: 50%;
+  background: #fff !important;
+  object-fit: contain;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.member-card-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .member-card-head strong {
