@@ -177,3 +177,187 @@ function exportConsignmentCSV() {
     { header: 'Status Bayar', width: 15 }
   ], rows);
 }
+
+var REPORT_LOGO_URL = 'icons/logo-koperasi.jpg';
+var MONTHLY_SECTIONS = [
+  { key: 'MINUMAN', label: 'Minuman', costLabel: 'Modal', profitLabel: 'Laba' },
+  { key: 'MAKANAN', label: 'Makanan', costLabel: 'Modal', profitLabel: 'Laba' },
+  { key: 'ROKOK', label: 'Rokok', costLabel: 'Modal', profitLabel: 'Laba' },
+  { key: 'TITIPAN', label: 'Titipan', costLabel: 'Setor Penitip', profitLabel: 'Untung Koperasi' }
+];
+
+function monthlyReportLabel(range) {
+  var parts = range.from.split('-');
+  return new Date(Number(parts[0]), Number(parts[1]) - 1, 1).toLocaleString('id-ID', { month: 'long', year: 'numeric' });
+}
+
+function monthlyReportData() {
+  var dateInput = byId('reportDate');
+  var range = periodRange('MONTH', dateInput ? dateInput.value : '');
+  var shifts = getData().shifts.filter(function (shift) {
+    var day = shift.openedAt.slice(0, 10);
+    return day >= range.from && day <= range.to;
+  });
+  var selected = indexShifts(shifts);
+  var totals = emptyShiftTotals();
+  var grouped = totalsForShifts(shifts.map(function (shift) { return shift.id; }));
+  grouped.forEach(function (t) {
+    Object.keys(totals).forEach(function (key) { totals[key] += t[key]; });
+  });
+
+  var sections = {};
+  MONTHLY_SECTIONS.forEach(function (section) {
+    sections[section.key] = { meta: section, map: new Map(), noCost: 0 };
+  });
+
+  getData().transactions.forEach(function (trx) {
+    if (!selected.has(trx.shiftId)) return;
+    trx.items.forEach(function (line) {
+      var key = 'TITIPAN';
+      if (line.type === 'COOP') {
+        var product = findRecord('cooperativeProducts', line.refId);
+        key = product ? productCategory(product) : guessCategory(line.name);
+      }
+      var bucket = sections[key] || sections.MAKANAN;
+      var id = line.type + ':' + line.refId;
+      var row = bucket.map.get(id);
+      if (!row) {
+        row = { name: line.name, qty: 0, sales: 0, cost: 0, profit: 0 };
+        bucket.map.set(id, row);
+      }
+      var value = line.price * line.qty;
+      row.qty += line.qty;
+      row.sales += value;
+      if (typeof line.cost === 'number') {
+        row.cost += line.cost * line.qty;
+        row.profit += (line.price - line.cost) * line.qty;
+      } else {
+        bucket.noCost += value;
+      }
+    });
+  });
+
+  var list = MONTHLY_SECTIONS.map(function (section) {
+    var bucket = sections[section.key];
+    var rows = Array.from(bucket.map.values()).sort(function (a, b) {
+      return b.sales - a.sales;
+    });
+    var sum = { qty: 0, sales: 0, cost: 0, profit: 0 };
+    rows.forEach(function (row) {
+      Object.keys(sum).forEach(function (field) { sum[field] += row[field]; });
+    });
+    return { meta: section, rows: rows, sum: sum, noCost: bucket.noCost };
+  });
+
+  return {
+    range: range,
+    label: monthlyReportLabel(range),
+    shiftCount: shifts.length,
+    totals: totals,
+    sections: list,
+    noCost: list.reduce(function (acc, item) { return acc + (item.meta.key === 'TITIPAN' ? 0 : item.noCost); }, 0)
+  };
+}
+
+function monthlySummaryRows(data) {
+  var t = data.totals;
+  return [
+    ['Total penjualan', t.total],
+    ['Penjualan cash', t.cash],
+    ['Penjualan transfer / QR', t.qr],
+    ['Penjualan hutang gajian', t.hutang],
+    ['Omzet produk koperasi', t.coop],
+    ['Modal terjual', t.coopCost],
+    ['Laba produk koperasi', t.coopProfit],
+    ['Omzet titipan', t.consignment],
+    ['Hak penitip', t.consignPayable],
+    ['Untung titipan', t.consignProfit],
+    ['Total pendapatan koperasi', t.coopProfit + t.consignProfit]
+  ];
+}
+
+function printMonthlyReport() {
+  var data = monthlyReportData();
+  if (!data.totals.count) {
+    showToast('Tidak ada transaksi pada bulan ini.', true);
+    return;
+  }
+
+  var summary = monthlySummaryRows(data).map(function (row, index, all) {
+    var last = index === all.length - 1;
+    return '<tr' + (last ? ' class="print-subtotal"' : '') + '><td>' + escapeHtml(row[0]) + '</td><td class="num">' + formatRupiah(row[1]) + '</td></tr>';
+  }).join('');
+
+  var sections = data.sections.filter(function (item) {
+    return item.rows.length;
+  }).map(function (item) {
+    var body = item.rows.map(function (row, index) {
+      return '<tr>' +
+        '<td>' + (index + 1) + '</td>' +
+        '<td>' + escapeHtml(row.name) + '</td>' +
+        '<td class="num">' + row.qty + '</td>' +
+        '<td class="num">' + formatRupiah(row.sales) + '</td>' +
+        '<td class="num">' + formatRupiah(row.cost) + '</td>' +
+        '<td class="num">' + formatRupiah(row.profit) + '</td>' +
+        '</tr>';
+    }).join('');
+    return '<h2 class="print-section">' + escapeHtml(item.meta.label) + '</h2>' +
+      '<table class="print-table"><thead><tr><th>No</th><th>Barang</th><th class="num">Terjual</th><th class="num">Omzet</th><th class="num">' + escapeHtml(item.meta.costLabel) + '</th><th class="num">' + escapeHtml(item.meta.profitLabel) + '</th></tr></thead>' +
+      '<tbody>' + body +
+      '<tr class="print-subtotal"><td></td><td>Subtotal ' + escapeHtml(item.meta.label) + '</td><td class="num">' + item.sum.qty + '</td><td class="num">' + formatRupiah(item.sum.sales) + '</td><td class="num">' + formatRupiah(item.sum.cost) + '</td><td class="num">' + formatRupiah(item.sum.profit) + '</td></tr>' +
+      '</tbody></table>';
+  }).join('');
+
+  var note = data.noCost > 0
+    ? '<p class="print-hint">Omzet ' + formatRupiah(data.noCost) + ' berasal dari produk yang modalnya belum diisi, sehingga tidak masuk perhitungan laba.</p>'
+    : '';
+
+  printDocument(
+    '<section class="print-doc">' +
+    '<header class="print-head print-brand">' +
+    '<img class="print-logo" src="' + REPORT_LOGO_URL + '" alt="">' +
+    '<div><h1>Laporan Penjualan Bulanan</h1><p>' + escapeHtml(ORG_NAME) + ' · ' + escapeHtml(APP_NAME) + '</p></div>' +
+    '</header>' +
+    '<dl class="print-meta">' +
+    '<div><dt>Periode</dt><dd>' + escapeHtml(data.label) + '</dd></div>' +
+    '<div><dt>Tanggal</dt><dd>' + periodLabel(data.range) + '</dd></div>' +
+    '<div><dt>Jumlah shift</dt><dd>' + data.shiftCount + '</dd></div>' +
+    '<div><dt>Transaksi</dt><dd>' + data.totals.count + '</dd></div>' +
+    '<div><dt>Dicetak</dt><dd>' + formatDateTime(toLocalISO()) + '</dd></div>' +
+    '</dl>' +
+    '<h2 class="print-section">Ringkasan</h2>' +
+    '<table class="print-table print-summary"><tbody>' + summary + '</tbody></table>' +
+    sections + note +
+    '<div class="print-sign"><div><span>Kasir</span></div><div><span>Pengurus Koperasi</span></div></div>' +
+    '</section>'
+  );
+}
+
+function exportMonthlyReportXLSX() {
+  var data = monthlyReportData();
+  if (!data.totals.count) {
+    showToast('Tidak ada transaksi pada bulan ini.', true);
+    return;
+  }
+  var sheets = [{
+    name: 'Ringkasan',
+    columns: [{ header: 'Keterangan', width: 34 }, { header: data.label, width: 22, type: 'money' }],
+    rows: [['Periode', periodLabel(data.range)], ['Jumlah shift', String(data.shiftCount)], ['Jumlah transaksi', String(data.totals.count)]].concat(monthlySummaryRows(data))
+  }];
+  data.sections.forEach(function (item) {
+    sheets.push({
+      name: item.meta.label,
+      columns: [
+        { header: 'Barang', width: 34 },
+        { header: 'Terjual', width: 10, type: 'count', total: true },
+        { header: 'Omzet', width: 16, type: 'money', total: true },
+        { header: item.meta.costLabel, width: 18, type: 'money', total: true },
+        { header: item.meta.profitLabel, width: 18, type: 'money', total: true }
+      ],
+      rows: item.rows.map(function (row) {
+        return [row.name, row.qty, row.sales, row.cost, row.profit];
+      })
+    });
+  });
+  exportWorkbook('mahoni-laporan-bulanan-' + data.range.from.slice(0, 7) + '.xlsx', sheets);
+}
