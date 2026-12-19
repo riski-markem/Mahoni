@@ -6,7 +6,6 @@ function renderReportPane() {
   else if (uiState.reportView === 'shift') renderShiftPanel();
 }
 
-// Panel tersembunyi membaca data terbaru saat pengguna membukanya.
 function renderActivePage() {
   checkOrderContext();
   if (uiState.activeTab === 'dashboard') renderDashboard();
@@ -27,7 +26,6 @@ function renderActivePage() {
   }
 }
 
-// Saat keluar atau mengganti seluruh data, bersihkan juga panel tersembunyi.
 function renderAll() {
   renderShiftState();
   renderLowStock();
@@ -77,7 +75,6 @@ function startCloud() {
       offerLegacyUpload(cloudEmpty);
     },
     onSalesChange: function () {
-      // Perubahan isi transaksi lama tidak selalu mengubah jumlah atau ID terakhir.
       salesCache.key = '';
     },
     onChange: function () {
