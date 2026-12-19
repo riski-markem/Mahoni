@@ -1,6 +1,7 @@
 'use strict';
 
 function renderReports() {
+  var range = currentReportRange();
   var shifts = shiftsForReportDate();
   var grouped = totalsForShifts(shifts.map(function (shift) { return shift.id; }));
   var sum = emptyShiftTotals();
@@ -15,7 +16,7 @@ function renderReports() {
       hasClosed = true;
     }
     return '<tr>' +
-      '<td>Shift ' + shift.shiftNumber + (shift.status === 'OPEN' ? ' <span class="badge badge-success">Aktif</span>' : '') + '</td>' +
+      '<td>Shift ' + shift.shiftNumber + (range.single ? '' : ' · ' + formatDateOnly(shift.openedAt).slice(0, 5)) + (shift.status === 'OPEN' ? ' <span class="badge badge-success">Aktif</span>' : '') + '</td>' +
       '<td>' + escapeHtml(shift.cashierName) + '</td>' +
       '<td class="num">' + formatRupiah(t.cash) + '</td>' +
       '<td class="num">' + formatRupiah(t.qr) + '</td>' +
@@ -28,9 +29,10 @@ function renderReports() {
 
   byId('shiftReportBody').innerHTML = rows.length
     ? rows.join('')
-    : '<tr><td colspan="8" class="empty">Tidak ada shift pada tanggal ini.</td></tr>';
+    : '<tr><td colspan="8" class="empty">Tidak ada shift pada periode ini.</td></tr>';
 
   byId('dailySummary').innerHTML =
+    infoCard('Periode', periodLabel(range)) +
     infoCard('Total penjualan', formatRupiah(sum.total)) +
     infoCard('Cash', formatRupiah(sum.cash)) +
     infoCard('Transfer / QR', formatRupiah(sum.qr)) +
@@ -51,7 +53,7 @@ var PAYMENT_LABELS = { CASH: 'Cash', QR: 'Transfer / QR', HUTANG: 'Hutang' };
 var CONSIGN_STATUS_LABELS = { ACTIVE: 'Aktif', CARRIED_OVER: 'Ditinggal', RETURNED: 'Diambil' };
 
 function exportSalesCSV() {
-  var date = byId('reportDate').value;
+  var range = currentReportRange();
   var selected = indexShifts(shiftsForReportDate());
   var rows = [];
   getData().transactions.forEach(function (trx) {
@@ -76,10 +78,12 @@ function exportSalesCSV() {
     });
   });
   if (!rows.length) {
-    showToast('Tidak ada transaksi pada tanggal ini.', true);
+    showToast('Tidak ada transaksi pada periode ini.', true);
     return;
   }
-  exportXLSX('mahoni-penjualan-' + date + '.xlsx', 'Penjualan ' + date, [
+  var fileSuffix = range.single ? range.from : range.from + '_sd_' + range.to;
+  var sheetName = range.single ? 'Penjualan ' + range.from : 'Penjualan ' + range.from.slice(5) + ' sd ' + range.to.slice(5);
+  exportXLSX('mahoni-penjualan-' + fileSuffix + '.xlsx', sheetName, [
     { header: 'Waktu', width: 19 },
     { header: 'ID Transaksi', width: 24 },
     { header: 'Shift', width: 10 },
