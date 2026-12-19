@@ -1,7 +1,7 @@
 'use strict';
 
 const PREFIX = 'kasir-mahoni-space:' + self.registration.scope + ':';
-const CACHE_NAME = PREFIX + 'v11';
+const CACHE_NAME = PREFIX + 'v12';
 const SHELL = [
   './',
   'index.html', 'css/desk.css', 'js/components/desk.js', 'icons/menu.png',
@@ -49,7 +49,8 @@ const SHELL = [
   'js/features/shift.js',
   'js/app.js',
   'manifest.webmanifest',
-  'icons/icon-512.png'
+  'icons/icon-512.png',
+  'icons/icon-maskable-512.png'
 ];
 
 const assets = new Set(SHELL.map(path => new URL(path, self.registration.scope).href));
