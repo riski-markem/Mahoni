@@ -158,4 +158,45 @@
     font-size: 8.5pt;
     color: #666;
   }
+
+  .print-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .print-logo {
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    object-fit: contain;
+  }
+
+  .print-section {
+    margin: 16px 0 6px;
+    font-size: 11.5pt;
+    color: #1f4232;
+    break-after: avoid;
+  }
+
+  .print-table th.num {
+    text-align: right;
+  }
+
+  .print-table .print-subtotal td {
+    background: #f1f7f3 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    font-weight: 700;
+  }
+
+  .print-summary th:first-child,
+  .print-summary td:first-child {
+    width: auto;
+    text-align: left;
+  }
+
+  .print-summary td.num {
+    width: 160px;
+  }
 }
