@@ -53,7 +53,10 @@ function printMemberStatement(id) {
 
   printDocument(
     '<section class="print-doc">' +
-    '<header class="print-head"><h1>Riwayat Hutang Member</h1><p>' + escapeHtml(APP_NAME) + ' · ' + escapeHtml(ORG_NAME) + '</p></header>' +
+    '<header class="print-head print-brand">' +
+    '<img class="print-logo" src="' + REPORT_LOGO_URL + '" alt="">' +
+    '<div><h1>Riwayat Hutang Member</h1><p>' + escapeHtml(APP_NAME) + ' · ' + escapeHtml(ORG_NAME) + '</p></div>' +
+    '</header>' +
     '<dl class="print-meta">' +
     '<div><dt>Nama</dt><dd>' + escapeHtml(member.name) + '</dd></div>' +
     '<div><dt>No. Member</dt><dd>' + escapeHtml(member.memberNo) + '</dd></div>' +
@@ -91,7 +94,10 @@ function memberCardMarkup(member) {
     : '<span class="member-card-photo" aria-hidden="true">' + escapeHtml(member.name.trim().charAt(0).toUpperCase()) + '</span>';
 
   return '<article class="member-card">' +
-    '<header class="member-card-head"><strong>' + escapeHtml(APP_NAME) + '</strong><span>' + escapeHtml(ORG_NAME) + '</span></header>' +
+    '<header class="member-card-head">' +
+    '<img class="member-card-logo" src="' + REPORT_LOGO_URL + '" alt="">' +
+    '<div class="member-card-title"><strong>' + escapeHtml(APP_NAME) + '</strong><span>' + escapeHtml(ORG_NAME) + '</span></div>' +
+    '</header>' +
     '<div class="member-card-body">' + avatar +
     '<div class="member-card-info"><strong>' + escapeHtml(member.name) + '</strong>' +
     '<span class="member-card-no">' + escapeHtml(member.memberNo) + '</span>' +
