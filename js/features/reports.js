@@ -36,9 +36,13 @@ function renderReports() {
     infoCard('Transfer / QR', formatRupiah(sum.qr)) +
     infoCard('Hutang', formatRupiah(sum.hutang)) +
     infoCard('Omzet koperasi', formatRupiah(sum.coop)) +
+    infoCard('Modal terjual', formatRupiah(sum.coopCost)) +
+    infoCard('Laba koperasi', signedRupiah(sum.coopProfit)) +
+    (sum.coopNoCost > 0 ? infoCard('Omzet tanpa modal', formatRupiah(sum.coopNoCost)) : '') +
     infoCard('Omzet titipan', formatRupiah(sum.consignment)) +
     infoCard('Untung titipan', formatRupiah(sum.consignProfit)) +
     infoCard('Hak penitip', formatRupiah(sum.consignPayable)) +
+    infoCard('Total pendapatan koperasi', signedRupiah(sum.coopProfit + sum.consignProfit)) +
     infoCard('Jumlah transaksi', String(sum.count)) +
     infoCard('Selisih kas', hasClosed ? signedRupiah(diffTotal) : '-');
 }
@@ -65,6 +69,8 @@ function exportSalesCSV() {
         line.price,
         line.qty,
         line.price * line.qty,
+        typeof line.cost === 'number' ? line.cost : '',
+        typeof line.cost === 'number' ? (line.price - line.cost) * line.qty : '',
         trx.debtorName || ''
       ]);
     });
@@ -84,6 +90,8 @@ function exportSalesCSV() {
     { header: 'Harga', width: 14, type: 'money' },
     { header: 'Qty', width: 8, type: 'count', total: true },
     { header: 'Subtotal', width: 16, type: 'money', total: true },
+    { header: 'Modal / Harga Setor', width: 19, type: 'money' },
+    { header: 'Laba Koperasi', width: 16, type: 'money', total: true },
     { header: 'Pembeli', width: 20 }
   ], rows);
 }
