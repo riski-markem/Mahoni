@@ -149,7 +149,6 @@ document.addEventListener('click', async e => {
   if (btn.dataset.view) btn.click();
 },true);
 
-// The on-screen keyboard may resize only the visual viewport on phones.
 if (window.visualViewport) {
   const resizeVisibleArea = () => {
     const viewport = window.visualViewport;
