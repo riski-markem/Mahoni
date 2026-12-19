@@ -423,6 +423,8 @@
         </div>
         <div class="btn-row">
           <button type="button" class="btn btn-ghost" onclick="exportSalesCSV()">Ekspor Penjualan Excel</button>
+          <button type="button" class="btn btn-ghost" onclick="printMonthlyReport()">Cetak Laporan Bulanan</button>
+          <button type="button" class="btn btn-ghost" onclick="exportMonthlyReportXLSX()">Excel Laporan Bulanan</button>
         </div>
       </div>
 
@@ -586,14 +588,12 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <!-- Data dan konfigurasi -->
   <script src="js/core/firebase-config.js"></script>
   <script src="js/core/config.js"></script>
   <script src="js/core/state.js"></script>
   <script src="js/core/storage.js"></script>
   <script src="js/core/cloud.js"></script>
   <script src="js/vendor/qrcode.js"></script>
-  <!-- Utilitas dan komponen -->
   <script src="js/utils/helpers.js"></script>
   <script src="js/utils/money.js"></script>
   <script src="js/utils/photo.js"></script>
@@ -601,7 +601,6 @@
   <script src="js/components/ui.js"></script>
   <script src="js/components/templates.js"></script>
   <script src="js/components/navigation.js"></script>
-  <!-- Fitur -->
   <script src="js/features/auth.js"></script>
   <script src="js/features/backup.js"></script>
   <script src="js/features/cart.js"></script>
@@ -616,7 +615,6 @@
   <script src="js/features/pwa.js"></script>
   <script src="js/features/reports.js"></script>
   <script src="js/features/shift.js"></script>
-  <!-- Inisialisasi -->
   <script src="js/components/desk.js"></script>
   <script src="js/app.js"></script>
 </body>
