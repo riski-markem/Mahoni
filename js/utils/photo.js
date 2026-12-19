@@ -59,7 +59,6 @@ function handlePhotoInput(event, target) {
   });
 }
 
-// undefined mempertahankan foto lama, string kosong menghapusnya.
 function applyPhotoChange(record, photo) {
   if (photo === '') delete record.photo;
   else if (photo) record.photo = photo;
