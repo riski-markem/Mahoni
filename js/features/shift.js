@@ -11,7 +11,7 @@ function findShift(id) {
 }
 
 function emptyShiftTotals() {
-  return { cash: 0, qr: 0, hutang: 0, coop: 0, consignment: 0, consignPayable: 0, consignProfit: 0, total: 0, count: 0 };
+  return { cash: 0, qr: 0, hutang: 0, coop: 0, coopCost: 0, coopProfit: 0, coopNoCost: 0, consignment: 0, consignPayable: 0, consignProfit: 0, total: 0, count: 0 };
 }
 
 function indexShifts(shifts) {
@@ -42,6 +42,12 @@ function totalsForShifts(ids) {
       var value = line.price * line.qty;
       if (line.type === 'COOP') {
         totals.coop += value;
+        if (typeof line.cost === 'number') {
+          totals.coopCost += line.cost * line.qty;
+          totals.coopProfit += (line.price - line.cost) * line.qty;
+        } else {
+          totals.coopNoCost += value;
+        }
         return;
       }
       totals.consignment += value;
